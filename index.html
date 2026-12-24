@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+  <meta name="h9-channel-share-api" content="">
+  <meta name="theme-color" content="#111f2c">
+  <meta name="description" content="Program your TIDRADIO TD-H9 over Bluetooth or USB-C in Chrome or Edge. Edit channels and radio settings, import CSV, and save backups with H9 Toolbox. No account required.">
+  <meta name="robots" content="noindex">
+  <title>TD-H9 Offline</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar programmer-topbar">
+      <a class="brand brand-link" href="https://h9toolbox.com/" aria-label="H9 Toolbox home"><span class="mark">H9</span><span><strong>H9 Toolbox</strong><small>TD-H9 PROGRAMMER</small></span></a>
+      <nav class="site-nav programmer-nav" aria-label="Main navigation"><a href="https://h9toolbox.com/">Home</a><a class="active" href="https://h9toolbox.com/programmer/" aria-current="page">Programmer</a><a href="https://h9toolbox.com/firmware/">Firmware</a><a href="https://h9toolbox.com/apps/">App Manager</a><a href="https://github.com/melidosian/h9toolbox" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+      <span class="connection" id="connection"><i></i> Disconnected</span>
+    </header>
+
+    <main class="firmware-main programmer-main">
+      <header class="intro">
+        <p class="eyebrow">TIDRADIO TD-H9 · BLUETOOTH &amp; USB-C</p>
+        <h1>Radio programmer</h1>
+        <p>Edit your channels and radio settings over Bluetooth or USB-C in Chrome or Edge. You can also work offline from a saved backup.</p>
+      </header>
+
+      <noscript><p class="note">Enable JavaScript to use the radio programmer.</p></noscript>
+
+      <div class="update-guide" id="programmerGuide" aria-label="Radio programming guide">
+        <ol class="guide-steps" aria-label="Programming steps">
+          <li aria-current="step"><span class="guide-number">1</span><span>Connect</span></li>
+          <li><span class="guide-number">2</span><span>Backup</span></li>
+          <li><span class="guide-number">3</span><span>Channels</span></li>
+          <li><span class="guide-number">4</span><span>Settings</span></li>
+          <li><span class="guide-number">5</span><span>Write</span></li>
+        </ol>
+
+          <section class="channel-share-panel incoming-channel-share" id="incomingChannelShare" aria-labelledby="incomingChannelShareTitle" hidden>
+            <h2 class="channel-share-title" id="incomingChannelShareTitle">Open shared channels</h2>
+            <p class="fine" id="incomingChannelShareSummary" role="status"></p>
+            <ul class="channel-share-preview" id="incomingChannelSharePreview" aria-label="Shared channel preview" role="list"></ul>
+            <div class="controls">
+              <button id="applySharedChannels" class="button primary-button" type="button" disabled>Import shared channels</button>
+              <button id="dismissSharedChannels" class="button ghost" type="button">Dismiss</button>
+            </div>
+          </section>
+
+          <section class="guide-slide" aria-labelledby="radio-title">
+            <p class="guide-count">Step 1 of 5</p>
+            <h2 id="radio-title" tabindex="-1">Connect to your TD-H9</h2>
+            <ul class="instructions">
+              <li><strong>Bluetooth</strong> — Enable Bluetooth programming mode on the radio and choose it in the device picker.</li>
+              <li><strong>USB-C</strong> — With the radio on its normal channel screen, connect a data cable and choose the radio’s serial port.</li>
+            </ul>
+            <p class="browser-check unavailable" id="bluetoothUnavailable" hidden>Web Bluetooth is unavailable in this browser.</p>
+            <p class="browser-check unavailable" id="usbUnavailable" hidden>Web Serial is unavailable in this browser.</p>
+            <div class="controls"><button id="connect" class="button primary-button">Connect Bluetooth</button><button id="connectUsb" class="button ghost">Connect USB-C</button><button id="disconnect" class="button ghost" disabled>Disconnect</button></div>
+            <details class="advanced"><summary>Bluetooth options</summary>
+              <div class="option-row"><label for="profile">UART service</label><select id="profile"><option value="auto">Auto-detect known profiles</option><option value="h9">TD-H9 / FF00</option><option value="nordic">Nordic UART</option><option value="hm10">HM-10 / FFE0</option><option value="feasycom">Feasycom / FFF0</option><option value="custom">Custom service UUID</option></select></div>
+              <div class="option-row"><label for="customUuid">Additional service UUID</label><input id="customUuid" type="text" spellcheck="false" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+              <div class="option-row"><label for="checksum">Read reply</label><select id="checksum"><option value="auto">Auto-detect 36 or 37 bytes</option><option value="no">36 bytes (no checksum)</option><option value="yes">37 bytes (with checksum)</option></select></div>
+              <p class="fine">The browser can only inspect services listed before you choose a device. If your radio uses another service, enter its UUID and reconnect.</p>
+            </details>
+          </section>
+
+          <section class="guide-slide" aria-labelledby="backup-title" hidden>
+            <p class="guide-count">Step 2 of 5</p>
+            <div class="card-head"><h2 id="backup-title" tabindex="-1">Read &amp; back up</h2><span id="radioMode" class="chip">No image</span></div>
+            <p class="subtext">The programmer reads your radio when it connects. Save a copy of the original, or open a saved backup to work offline.</p>
+            <div class="controls backup-actions">
+              <div class="option-help"><button id="save" class="button ghost" type="button" disabled>Save original .img</button><button class="info-button" type="button" aria-label="About Save original image" aria-describedby="help-save" aria-expanded="false"></button><span class="tooltip-text" id="help-save" role="tooltip">Downloads an untouched CHIRP-compatible image. Use a JSON archive to include channel long names.</span></div>
+              <div class="option-help"><label class="button ghost file-label">Open .img or JSON<input id="openFile" type="file" accept=".img,.json,application/octet-stream,application/json"></label><button class="info-button" type="button" aria-label="About Open image or JSON" aria-describedby="help-open" aria-expanded="false"></button><span class="tooltip-text" id="help-open" role="tooltip">Open a full .img backup or an H9 Toolbox JSON file. A config JSON needs a radio read or .img loaded first; a lossless archive can open by itself.</span></div>
+              <button id="read" class="button ghost" type="button" disabled hidden>Read radio again</button>
+            </div>
+            <section class="connected-backup" id="connectedBackup" hidden>
+              <p class="fine">Your working image is open. You can download the backup from this connection or use it as the working image.</p>
+              <div class="controls"><button id="saveConnectedBackup" class="button ghost" type="button">Save radio backup .img</button><button id="useConnectedImage" class="button ghost" type="button">Use radio image</button></div>
+            </section>
+            <details class="advanced file-options"><summary>More file options</summary>
+              <div class="controls backup-exports">
+                <div class="option-help"><button id="exportJson" class="button ghost" type="button" disabled>Config JSON</button><button class="info-button" type="button" aria-label="About Config JSON" aria-describedby="help-config" aria-expanded="false"></button><span class="tooltip-text" id="help-config" role="tooltip">Readable channels and settings for sharing or editing. It includes stored callsigns and relay passwords, but not the full radio image.</span></div>
+                <div class="option-help"><button id="exportImg" class="button ghost" type="button" disabled>Working .img</button><button class="info-button" type="button" aria-label="About Working image" aria-describedby="help-working" aria-expanded="false"></button><span class="tooltip-text" id="help-working" role="tooltip">Downloads the image with your current edits. Keep the original .img separately for recovery.</span></div>
+                <div class="option-help"><button id="exportArchive" class="button ghost" type="button" disabled>Lossless JSON</button><button class="info-button" type="button" aria-label="About Lossless JSON" aria-describedby="help-archive" aria-expanded="false"></button><span class="tooltip-text" id="help-archive" role="tooltip">A complete JSON archive with raw memory bytes. It can recreate the original .img without a separate backup; older memoryBlocks files still open.</span></div>
+              </div>
+            </details>
+            <p class="fine" id="imageInfo">No radio image loaded.</p>
+            <p class="toolbox-note" id="toolboxNote" hidden></p>
+          </section>
+
+          <section class="guide-slide channels" aria-labelledby="channels-title" hidden>
+            <p class="guide-count">Step 3 of 5</p>
+            <div class="card-head"><h2 id="channels-title" tabindex="-1">Channels</h2><span class="chip" id="channelCount">0 loaded</span></div>
+            <p class="subtext">Create, edit, and remove memory channels. Changes stay in the image until you write them to the radio.</p>
+            <div class="channel-tools"><input id="search" type="search" placeholder="Find channel or frequency" aria-label="Find channel" disabled><div class="channel-tool-actions"><label class="toggle"><input id="showAll" type="checkbox" disabled> Show empty</label><input id="newChannelNumber" type="number" min="1" max="199" placeholder="Next free" aria-label="New channel number; leave blank for next free" disabled><button id="createChannel" class="button primary-button" disabled>Create channel</button></div></div>
+            <div class="channel-import-actions">
+              <div class="controls">
+                <label class="button ghost file-label">Import channels CSV<input id="openChannels" type="file" accept=".csv,text/csv,.json,application/json"></label>
+                <button id="exportChannels" class="button ghost" disabled>Export channels CSV</button>
+                <button id="shareChannels" class="button ghost" type="button" aria-controls="shareChannelPanel" aria-describedby="channelShareAccess" aria-expanded="false" disabled>Share channels</button>
+                <label class="toggle"><input id="replaceChannels" type="checkbox"> Replace all channels</label>
+              </div>
+              <p class="fine" id="channelShareAccess">Anyone with the link can view these channels.</p>
+              <p class="fine">CSV includes every editable channel option. Import merges by channel number; Replace all also clears occupied slots missing from the file after confirmation. Older channel JSON exports can still be opened.</p>
+            </div>
+            <section class="channel-share-panel" id="shareChannelPanel" aria-labelledby="shareChannelTitle" hidden>
+              <h3 class="channel-share-title" id="shareChannelTitle"><label for="shareChannelLink">Channel share link</label></h3>
+              <div class="channel-share-link">
+                <input id="shareChannelLink" type="url" readonly spellcheck="false" aria-describedby="shareChannelStatus">
+                <button id="copyChannelLink" class="button ghost" type="button" disabled>Copy link</button>
+              </div>
+              <p class="fine" id="shareChannelStatus" role="status"></p>
+            </section>
+            <div class="table-wrap"><table><thead><tr><th>CH</th><th>Name</th><th>RX MHz</th><th>TX MHz</th><th>Mode</th><th>Tones</th><th>Power</th><th>Scan</th><th></th></tr></thead><tbody id="channelRows"><tr><td colspan="9" class="empty">Read from the radio or open a backup to see channels.</td></tr></tbody></table></div>
+            <div class="edit-panel" id="editPanel" hidden>
+              <div class="edit-title"><h3 id="editHeading">Edit channel</h3><button id="cancelEdit" class="text-button">Cancel</button></div>
+              <p class="fine editor-intro">Changing RX updates TX for simplex or a recognized repeater output. Select + or − when needed; enter TX yourself for a custom split or leave it blank for receive-only.</p>
+              <fieldset class="editor-section"><legend>Frequency &amp; display</legend><div class="edit-grid">
+                <label>Short name<input id="editName" maxlength="8" autocomplete="off"></label>
+                <label>Long name <span class="fine">(optional)</span><input id="editLongName" maxlength="32" autocomplete="off" aria-describedby="editLongNameHint"><small class="fine" id="editLongNameHint">Up to 32 printable ASCII characters. H9 Toolbox Firmware uses the long name in channel name view when set.</small></label>
+                <label>RX MHz<input id="editRx" type="text" inputmode="decimal" placeholder="146.52000"></label>
+                <label>TX MHz<input id="editTx" type="text" inputmode="decimal" placeholder="146.52000"></label>
+                <label>Offset direction<select id="editDirection"><option value="0">None / split</option><option value="1">Minus (−)</option><option value="2">Plus (+)</option><option value="3">Unknown / preserve</option></select></label>
+                <label>Modulation &amp; width<select id="editMode"><option value="FM">FM · wide</option><option value="NFM">FM · narrow</option><option value="AM">AM · wide</option><option value="NAM">AM · narrow</option></select></label>
+                <label>Transmit power<select id="editPower"><option value="0">Low · 1 W</option><option value="1">Mid · 5 W</option><option value="2">High · 10 W</option><option value="3">Unknown · preserve</option></select></label>
+              </div><div class="tx-assist"><span id="txHint" class="fine">Changing RX updates TX.</span><button id="suggestTx" class="text-button" type="button">Use suggested TX</button></div><p class="fine">US suggestions: 2 m ±0.600 MHz, 1.25 m −1.600 MHz, 70 cm ±5.000 MHz. 70 cm direction varies locally; verify the repeater listing. <a href="https://www.arrl.org/band-plan" target="_blank" rel="noreferrer">ARRL band plan</a></p></fieldset>
+              <fieldset class="editor-section"><legend>Squelch tones</legend><div class="tone-grid">
+                <div class="tone-box"><h4>Transmit tone</h4><div class="edit-grid">
+                  <label>Type<select id="editTxToneType"><option value="off">Off</option><option value="ctcss">CTCSS</option><option value="dcs">DCS</option><option value="raw">Unknown · preserve</option></select></label>
+                  <label id="editTxCtcssWrap">CTCSS Hz<select id="editTxCtcss"></select></label>
+                  <label id="editTxDcsWrap">DCS code<select id="editTxDcs"></select></label>
+                  <label id="editTxPolarityWrap">DCS polarity<select id="editTxPolarity"><option value="N">Normal</option><option value="R">Reverse</option></select></label>
+                </div></div>
+                <div class="tone-box"><h4>Receive tone</h4><div class="edit-grid">
+                  <label>Type<select id="editRxToneType"><option value="off">Off</option><option value="ctcss">CTCSS</option><option value="dcs">DCS</option><option value="raw">Unknown · preserve</option></select></label>
+                  <label id="editRxCtcssWrap">CTCSS Hz<select id="editRxCtcss"></select></label>
+                  <label id="editRxDcsWrap">DCS code<select id="editRxDcs"></select></label>
+                  <label id="editRxPolarityWrap">DCS polarity<select id="editRxPolarity"><option value="N">Normal</option><option value="R">Reverse</option></select></label>
+                </div></div>
+              </div></fieldset>
+              <fieldset class="editor-section"><legend>Channel behavior</legend><div class="edit-grid">
+                <label>PTT ID<select id="editPttId"><option value="0">Off</option><option value="1">Beginning</option><option value="2">End</option><option value="3">Both</option></select></label>
+                <label>Scramble code<select id="editScramble"></select></label>
+                <label class="check-option"><input id="editUsed" type="checkbox"> Channel enabled</label>
+                <label class="check-option"><input id="editScan" type="checkbox"> Include in scan</label>
+                <label class="check-option"><input id="editBusyLock" type="checkbox"> Busy channel lockout</label>
+                <label class="check-option"><input id="editHopping" type="checkbox"> Hopping RX</label>
+              </div></fieldset>
+              <div class="editor-actions"><button id="applyEdit" class="button primary-button">Apply channel changes</button><button id="clearEdit" class="button danger" type="button">Remove channel</button><span id="editError" class="error" role="alert"></span></div>
+            </div>
+          </section>
+
+          <section class="guide-slide settings" aria-labelledby="settings-title" hidden>
+            <p class="guide-count">Step 4 of 5</p>
+            <div class="card-head"><h2 id="settings-title" tabindex="-1">Radio settings</h2><span class="chip" id="settingsCount">0 loaded</span></div>
+            <p class="subtext">Inspect and edit documented radio, Bluetooth, GNSS, and APRS options from the full backup. Open a group to see its controls. Unknown values remain unchanged unless you select a new value.</p>
+            <div id="settingsGroups" class="settings-groups">Read from the radio or open a backup to inspect its settings.</div>
+            <div class="editor-actions"><button id="applySettings" class="button primary-button" type="button">Apply settings to image</button><span id="settingsError" class="error" role="alert"></span></div>
+            <p class="fine">Fixed GNSS coordinates, stored DTMF codes, FM broadcast presets, and undocumented firmware bytes remain in the backup and are not edited here. Changing APRS beacon or relay options can cause transmissions; review those values before writing.</p>
+          </section>
+
+          <section class="guide-slide" aria-labelledby="write-title" hidden>
+            <p class="guide-count">Step 5 of 5</p>
+            <div class="card-head"><h2 id="write-title" tabindex="-1">Write changes</h2><span class="chip warn" id="changeCount">No changes</span></div>
+            <p class="subtext">The app checks changed blocks and long names against the backup before writing them, then reads them back to verify.</p>
+            <p class="fine" id="writeDisconnected">Connect the same radio to write your edits. You can return to Read &amp; back up to export them.</p>
+            <p class="fine" id="usbWriteUnavailable" hidden>This firmware supports USB-C backups. Switch to Bluetooth to write changes.</p>
+            <label class="confirm"><input id="riskAcknowledged" type="checkbox" disabled><span>I have reviewed my channels and settings and am ready to write these changes to my radio.</span></label>
+            <div class="controls"><button id="write" class="button write-button" disabled>Write changed blocks</button></div>
+            <details class="guide-help" id="logoCard" hidden>
+              <summary>Boot logo</summary>
+              <p>Read and save the current startup image before replacing it.</p>
+              <div class="logo-tool" id="logoTool"></div>
+            </details>
+          </section>
+
+        <div class="guide-footer">
+          <p id="status" class="status" role="status" hidden></p>
+          <div class="progress-wrap" id="progressWrap" hidden><div class="progress-track" aria-hidden="true"><div id="progressBar"></div></div><span id="progressLabel">0%</span></div>
+          <nav class="guide-actions" aria-label="Slide navigation">
+            <button class="button ghost" id="previousStep" type="button" disabled>← Back</button>
+            <button class="button primary-button" id="reconnectStep" type="button" hidden>Connect radio →</button>
+            <button class="button primary-button" id="nextStep" type="button" disabled>Open a backup →</button>
+          </nav>
+        </div>
+      </div>
+      <details class="guide-activity">
+        <summary>Activity log</summary>
+        <ol id="log" class="log"></ol>
+      </details>
+      <details class="guide-help programmer-help">
+        <summary>Programmer help</summary>
+        <details class="advanced"><summary>Which browsers support programming?</summary><p>Use desktop Chrome or Edge over HTTPS for Bluetooth and USB-C. Writing over USB-C requires H9 Toolbox Firmware with verified USB-C writes. Bluetooth also supports writing on earlier firmware.</p></details>
+        <details class="advanced"><summary>Can I edit channels without connecting a radio?</summary><p>Yes. Open a previously saved TD-H9 .img backup or a lossless JSON archive to work offline. You can edit channels and mapped settings, import or export channel CSV files, and download the working .img.</p></details>
+        <details class="advanced"><summary>Which channel settings can I change?</summary><p>Edit receive and transmit frequencies, channel names, FM or AM modulation, bandwidth, CTCSS and DCS tones, transmit power, scan inclusion, and other mapped channel options for channels 1–199. The radio settings editor also covers mapped display, button, Bluetooth, GNSS, and APRS options. Undocumented bytes are preserved.</p></details>
+        <details class="advanced"><summary>Do I need an account, and where is my radio data stored?</summary><p>No account or ODmaster login is needed. Radio data stays in your browser while you edit. Share links include the channels you share and work for anyone with the link. When enabled, the short-link service holds an encrypted copy of those channels for 30 days. This offline copy has no analytics.</p></details>
+        <details class="advanced"><summary>Should I save a backup before writing changes?</summary><p>Yes. Keep an untouched .img backup so you can return to your original configuration. Review your channels and settings before writing. H9 Toolbox checks the radio against the original image, writes only changed blocks, and reads each changed block back to verify it.</p></details>
+      </details>
+    </main>
+    <footer><div class="footer-links">H9 Toolbox <span>Independent TD-H9 programming tool · <a href="https://github.com/melidosian/h9toolbox" target="_blank" rel="noopener noreferrer">GitHub repository</a> · <a href="https://chirpmyradio.com/issues/12216" target="_blank" rel="noopener noreferrer">Protocol reference</a></span></div><p class="ai-disclosure"><strong>AI disclosure:</strong> H9 Toolbox was entirely and responsibly AI generated under human direction. Save an untouched backup and review your settings before writing.</p><p class="ai-disclosure"><strong>Unofficial offline copy</strong> of h9toolbox.com/programmer, source 1cf62a9 (Dec 8, 2026). <span id="offlineState">Saving for offline use…</span></p></footer>
+  </div>
+  <script type="module" src="./app.js"></script>
+  <script src="./offline.js"></script>
+</body>
+</html>
