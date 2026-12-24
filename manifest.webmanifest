@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "TD-H9 Offline Programmer",
-  "short_name": "TD-H9 Offline",
+  "name": "TD-H9 Program",
+  "short_name": "TD-H9 Program",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

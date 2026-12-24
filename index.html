@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#111f2c">
   <meta name="description" content="Program your TIDRADIO TD-H9 over Bluetooth or USB-C in Chrome or Edge. Edit channels and radio settings, import CSV, and save backups with H9 Toolbox. No account required.">
   <meta name="robots" content="noindex">
-  <title>TD-H9 Offline</title>
+  <title>TD-H9 Program</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon-192.png">
   <link rel="stylesheet" href="./app.css">
@@ -196,13 +196,13 @@
         <details class="advanced"><summary>Which browsers support programming?</summary><p>Use desktop Chrome or Edge over HTTPS for Bluetooth and USB-C. Writing over USB-C requires H9 Toolbox Firmware with verified USB-C writes. Bluetooth also supports writing on earlier firmware.</p></details>
         <details class="advanced"><summary>Can I edit channels without connecting a radio?</summary><p>Yes. Open a previously saved TD-H9 .img backup or a lossless JSON archive to work offline. You can edit channels and mapped settings, import or export channel CSV files, and download the working .img.</p></details>
         <details class="advanced"><summary>Which channel settings can I change?</summary><p>Edit receive and transmit frequencies, channel names, FM or AM modulation, bandwidth, CTCSS and DCS tones, transmit power, scan inclusion, and other mapped channel options for channels 1–199. The radio settings editor also covers mapped display, button, Bluetooth, GNSS, and APRS options. Undocumented bytes are preserved.</p></details>
-        <details class="advanced"><summary>Do I need an account, and where is my radio data stored?</summary><p>No account or ODmaster login is needed. Radio data stays in your browser while you edit. Share links include the channels you share and work for anyone with the link. When enabled, the short-link service holds an encrypted copy of those channels for 30 days. This offline copy has no analytics.</p></details>
+        <details class="advanced"><summary>Do I need an account, and where is my radio data stored?</summary><p>No account or ODmaster login is needed. Radio data stays in your browser while you edit. Share links include the channels you share and work for anyone with the link. When enabled, the short-link service holds an encrypted copy of those channels for 30 days. This copy has no analytics.</p></details>
         <details class="advanced"><summary>Should I save a backup before writing changes?</summary><p>Yes. Keep an untouched .img backup so you can return to your original configuration. Review your channels and settings before writing. H9 Toolbox checks the radio against the original image, writes only changed blocks, and reads each changed block back to verify it.</p></details>
       </details>
     </main>
-    <footer><div class="footer-links">H9 Toolbox <span>Independent TD-H9 programming tool · <a href="https://github.com/melidosian/h9toolbox" target="_blank" rel="noopener noreferrer">GitHub repository</a> · <a href="https://chirpmyradio.com/issues/12216" target="_blank" rel="noopener noreferrer">Protocol reference</a></span></div><p class="ai-disclosure"><strong>AI disclosure:</strong> H9 Toolbox was entirely and responsibly AI generated under human direction. Save an untouched backup and review your settings before writing.</p><p class="ai-disclosure"><strong>Unofficial offline copy</strong> of h9toolbox.com/programmer, source 1cf62a9 (Dec 8, 2026). <span id="offlineState">Saving for offline use…</span></p></footer>
+    <footer><div class="footer-links">H9 Toolbox <span>Independent TD-H9 programming tool · <a href="https://github.com/melidosian/h9toolbox" target="_blank" rel="noopener noreferrer">GitHub repository</a> · <a href="https://chirpmyradio.com/issues/12216" target="_blank" rel="noopener noreferrer">Protocol reference</a></span></div><p class="ai-disclosure"><strong>AI disclosure:</strong> H9 Toolbox was entirely and responsibly AI generated under human direction. Save an untouched backup and review your settings before writing.</p><p class="ai-disclosure"><strong>Unofficial copy</strong> of h9toolbox.com/programmer, source 1cf62a9 (Dec 8, 2026). <span id="saveState">Saving to this device…</span></p></footer>
   </div>
   <script type="module" src="./app.js"></script>
-  <script src="./offline.js"></script>
+  <script src="./install.js"></script>
 </body>
 </html>
